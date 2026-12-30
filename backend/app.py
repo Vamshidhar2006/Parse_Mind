@@ -1,6 +1,27 @@
 from flask import Flask, request, jsonify
 from flask_cors import CORS
-
+from algorithms.cfg import (
+    get_cfg_info,
+    check_string_cyk,
+)
+from algorithms.grammar_simplification import (
+    get_grammar_simplification,
+)
+from algorithms.chomsky_normal_form import (
+    get_cnf,
+)
+from algorithms.greibach_normal_form import (
+    get_gnf,
+)
+from algorithms.pda import (
+    simulate_pda,
+    generate_pda_graph,
+)
+from algorithms.pda_to_cfg import convert_pda_to_cfg
+from algorithms.turing_machine import (
+    simulate_turing_machine,
+    generate_tm_graph,
+)
 from algorithms.minimization import (
     minimize_dfa,
     generate_dfa_graph,
@@ -313,6 +334,322 @@ def dfa_equivalence_route():
             "error": "An internal error occurred while checking DFA equivalence."
         }), 500
 
+
+# --------------------------------------------------
+# CONTEXT-FREE GRAMMAR
+# --------------------------------------------------
+
+@app.route("/api/grammar/cfg", methods=["POST"])
+def cfg_info_route():
+    try:
+        data = request.get_json()
+
+        if not isinstance(data, dict):
+            return jsonify({
+                "success": False,
+                "error": "Request must contain JSON data."
+            }), 400
+
+        productions = data.get("productions")
+        start_symbol = data.get("start_symbol")
+
+        if not isinstance(productions, list) or not productions:
+            return jsonify({
+                "success": False,
+                "error": "Please provide production rules."
+            }), 400
+
+        if not isinstance(start_symbol, str) or not start_symbol.strip():
+            return jsonify({
+                "success": False,
+                "error": "Please provide a start symbol."
+            }), 400
+
+        result = get_cfg_info(
+            productions=productions,
+            start_symbol=start_symbol.strip(),
+        )
+
+        return jsonify({
+            "success": True,
+            "result": result,
+        })
+
+    except (ValueError, KeyError, TypeError) as error:
+        return jsonify({
+            "success": False,
+            "error": str(error)
+        }), 400
+
+    except Exception:
+        app.logger.exception("CFG processing failed")
+        return jsonify({
+            "success": False,
+            "error": "An internal error occurred while processing the grammar."
+        }), 500
+
+
+# --------------------------------------------------
+# CFG STRING MEMBERSHIP CHECK
+# --------------------------------------------------
+
+@app.route("/api/grammar/cfg/check-string", methods=["POST"])
+def cfg_check_string_route():
+    try:
+        data = request.get_json()
+
+        if not isinstance(data, dict):
+            return jsonify({
+                "success": False,
+                "error": "Request must contain JSON data."
+            }), 400
+
+        productions = data.get("productions")
+        start_symbol = data.get("start_symbol")
+        input_string = data.get("input_string")
+
+        if not isinstance(productions, list) or not productions:
+            return jsonify({
+                "success": False,
+                "error": "Please provide production rules."
+            }), 400
+
+        if not isinstance(start_symbol, str) or not start_symbol.strip():
+            return jsonify({
+                "success": False,
+                "error": "Please provide a start symbol."
+            }), 400
+
+        if not isinstance(input_string, str):
+            return jsonify({
+                "success": False,
+                "error": "Please provide an input string. Use an empty string to test ε."
+            }), 400
+
+        grammar = get_cfg_info(
+            productions=productions,
+            start_symbol=start_symbol.strip(),
+        )["grammar"]
+
+        result = check_string_cyk(
+            grammar=grammar,
+            start_symbol=start_symbol.strip(),
+            input_string=input_string,
+        )
+
+        return jsonify({
+            "success": True,
+            "result": result,
+        })
+
+    except (ValueError, KeyError, TypeError) as error:
+        return jsonify({
+            "success": False,
+            "error": str(error)
+        }), 400
+
+    except Exception:
+        app.logger.exception("CFG string membership check failed")
+        return jsonify({
+            "success": False,
+            "error": "An internal error occurred while checking the string."
+        }), 500
+
+
+@app.route("/api/grammar/simplify", methods=["POST"])
+def simplify_grammar():
+    try:
+        data = request.get_json(silent=True) or {}
+
+        productions = data.get("productions", [])
+        start_symbol = data.get("start_symbol", "S")
+
+        result = get_grammar_simplification(
+            productions,
+            start_symbol
+        )
+
+        return jsonify(result), 200
+
+    except ValueError as error:
+        return jsonify({
+            "valid": False,
+            "error": str(error)
+        }), 400
+
+    except Exception:
+        app.logger.exception("Grammar simplification failed")
+
+        return jsonify({
+            "valid": False,
+            "error": "An internal error occurred during grammar simplification."
+        }), 500
+
+
+@app.route("/api/grammar/cnf", methods=["POST"])
+def convert_grammar_to_cnf():
+    try:
+        data = request.get_json(silent=True) or {}
+
+        productions = data.get("productions", [])
+        start_symbol = data.get("start_symbol", "S")
+
+        result = get_cnf(productions, start_symbol)
+
+        return jsonify(result), 200
+
+    except ValueError as error:
+        return jsonify({
+            "valid": False,
+            "error": str(error)
+        }), 400
+
+    except Exception:
+        app.logger.exception("CNF conversion failed")
+
+        return jsonify({
+            "valid": False,
+            "error": "An internal error occurred during CNF conversion."
+        }), 500
+
+
+@app.route("/api/grammar/gnf", methods=["POST"])
+def convert_grammar_to_gnf():
+    try:
+        data = request.get_json(silent=True) or {}
+
+        productions = data.get("productions", [])
+        start_symbol = data.get("start_symbol", "S")
+
+        result = get_gnf(productions, start_symbol)
+
+        return jsonify(result), 200
+
+    except ValueError as error:
+        return jsonify({
+            "valid": False,
+            "error": str(error)
+        }), 400
+
+    except Exception:
+        app.logger.exception("GNF conversion failed")
+
+        return jsonify({
+            "valid": False,
+            "error": "An internal error occurred during GNF conversion."
+        }), 500
+# --------------------------------------------------
+# PUSHDOWN AUTOMATA
+# --------------------------------------------------
+
+@app.route("/api/pda/simulate", methods=["POST"])
+def pda_simulate_route():
+    try:
+        data = request.get_json(silent=True) or {}
+
+        result = simulate_pda(
+            states=data.get("states", []),
+            input_alphabet=data.get("input_alphabet", []),
+            stack_alphabet=data.get("stack_alphabet", []),
+            start_state=data.get("start_state", ""),
+            start_stack=data.get("start_stack", "Z"),
+            final_states=data.get("final_states", []),
+            transitions=data.get("transitions", []),
+            input_string=data.get("input_string", ""),
+            acceptance_mode=data.get("acceptance_mode", "final_state"),
+        )
+
+        pda_graph = generate_pda_graph(result, "Pushdown Automaton")
+
+        return jsonify({
+            "success": True,
+            "result": result,
+            "pda_graph": pda_graph,
+        }), 200
+
+    except (ValueError, KeyError, TypeError) as error:
+        return jsonify({"success": False, "error": str(error)}), 400
+
+    except Exception:
+        app.logger.exception("PDA simulation failed")
+        return jsonify({
+            "success": False,
+            "error": "An internal error occurred during PDA simulation."
+        }), 500
+
+
+# --------------------------------------------------
+# PDA TO CFG
+# --------------------------------------------------
+
+@app.route("/api/pda/to-cfg", methods=["POST"])
+def pda_to_cfg_route():
+    try:
+        data = request.get_json(silent=True) or {}
+
+        result = convert_pda_to_cfg(
+            states=data.get("states", []),
+            input_alphabet=data.get("input_alphabet", []),
+            stack_alphabet=data.get("stack_alphabet", []),
+            start_state=data.get("start_state", ""),
+            start_stack=data.get("start_stack", "Z"),
+            final_states=data.get("final_states", []),
+            transitions=data.get("transitions", []),
+            acceptance_mode=data.get("acceptance_mode", "empty_stack"),
+        )
+
+        return jsonify({"success": True, "result": result}), 200
+
+    except (ValueError, KeyError, TypeError) as error:
+        return jsonify({"success": False, "error": str(error)}), 400
+
+    except Exception:
+        app.logger.exception("PDA-to-CFG conversion failed")
+        return jsonify({
+            "success": False,
+            "error": "An internal error occurred during PDA-to-CFG conversion."
+        }), 500
+
+
+# --------------------------------------------------
+# TURING MACHINES
+# --------------------------------------------------
+
+@app.route("/api/turing/simulate", methods=["POST"])
+def tm_simulate_route():
+    try:
+        data = request.get_json(silent=True) or {}
+
+        result = simulate_turing_machine(
+            states=data.get("states", []),
+            input_alphabet=data.get("input_alphabet", []),
+            tape_alphabet=data.get("tape_alphabet", []),
+            blank_symbol=data.get("blank_symbol", "_"),
+            start_state=data.get("start_state", ""),
+            accept_states=data.get("accept_states", []),
+            reject_states=data.get("reject_states", []),
+            transitions=data.get("transitions", []),
+            input_string=data.get("input_string", ""),
+            max_steps=int(data.get("max_steps", 500)),
+        )
+
+        tm_graph = generate_tm_graph(result, "Turing Machine")
+
+        return jsonify({
+            "success": True,
+            "result": result,
+            "tm_graph": tm_graph,
+        }), 200
+
+    except (ValueError, KeyError, TypeError) as error:
+        return jsonify({"success": False, "error": str(error)}), 400
+
+    except Exception:
+        app.logger.exception("Turing machine simulation failed")
+        return jsonify({
+            "success": False,
+            "error": "An internal error occurred during Turing machine simulation."
+        }), 500
 
 if __name__ == "__main__":
     app.run(debug=True, port=5000)

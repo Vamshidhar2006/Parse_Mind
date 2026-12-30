@@ -191,7 +191,7 @@ def generate_dfa_graph(dfa, title="DFA"):
         edge_attr={"color": "#67e8f9", "fontcolor": "white"},
     )
 
-    graph.attr(label=title, labelloc="t")
+    graph.attr(label=title, labelloc="t", fontcolor="#c4b5fd")
     graph.node("__start__", label="", shape="point")
 
     for state in dfa["states"]:

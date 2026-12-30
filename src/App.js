@@ -2,7 +2,10 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
 import Navbar from "./components/Navbar";
 import Home from "./components/Home";
+
 import FiniteAutomata from "./pages/FiniteAutomata";
+import Grammar from "./pages/Grammar";
+import PDATuring from "./pages/PDATuring";
 
 import DFAMinimization from "./subpages/DFAMinimization";
 import NFAToDFA from "./subpages/NFAToDFA";
@@ -10,18 +13,13 @@ import EpsilonNFA from "./subpages/EpsilonNFA";
 import DFAValidator from "./subpages/DFAValidator";
 import RegexToNFA from "./subpages/RegexToNFA";
 import DFAEquivalence from "./subpages/DFAEquivalence";
-
-function ComingSoon({ title }) {
-  return (
-    <main className="tool-page">
-      <section className="tool-header">
-        <p className="section-label">PARSEMIND</p>
-        <h1>{title}</h1>
-        <p>This section is under development. Check back soon.</p>
-      </section>
-    </main>
-  );
-}
+import CFG from "./subpages/CFG";
+import GrammarSimplification from "./subpages/GrammarSimplification";
+import ChomskyNormalForm from "./subpages/ChomskyNormalForm";
+import GreibachNormalForm from "./subpages/GreibachNormalForm";
+import PushdownAutomata from "./subpages/PushdownAutomata";
+import PDAToCFG from "./subpages/PDAToCFG";
+import TuringMachines from "./subpages/TuringMachines";
 
 function App() {
   return (
@@ -30,79 +28,42 @@ function App() {
         <Navbar />
 
         <Routes>
+          {/* Home */}
           <Route path="/" element={<Home />} />
 
-          <Route
-            path="/finite-automata"
-            element={<FiniteAutomata />}
-          />
+          {/* Finite Automata */}
+          <Route path="/finite-automata" element={<FiniteAutomata />} />
+          <Route path="/dfa-minimization" element={<DFAMinimization />} />
+          <Route path="/nfa-to-dfa" element={<NFAToDFA />} />
+          <Route path="/epsilon-nfa" element={<EpsilonNFA />} />
+          <Route path="/dfa-validator" element={<DFAValidator />} />
+          <Route path="/regex-to-nfa" element={<RegexToNFA />} />
+          <Route path="/dfa-equivalence" element={<DFAEquivalence />} />
 
-          <Route
-            path="/dfa-minimization"
-            element={<DFAMinimization />}
-          />
-          <Route
-    path="/nfa-to-dfa"
-    element={<NFAToDFA />}
-  />
-
-  <Route
-    path="/epsilon-nfa"
-    element={<EpsilonNFA />}
-  />
-
-
-<Route
-  path="/dfa-validator"
-  element={<DFAValidator />}
-/>
-          <Route
-  path="/regex-to-nfa"
-  element={<RegexToNFA />}
-/>
-<Route
-  path="/dfa-equivalence"
-  element={<DFAEquivalence />}
-/>
-          <Route
-            path="/context-free-grammar"
-            element={<ComingSoon title="Context-Free Grammar" />}
-          />
-
+          {/* Grammar Section */}
+          <Route path="/grammar" element={<Grammar />} />
+          <Route path="/context-free-grammar" element={<CFG />} />
           <Route
             path="/grammar-simplification"
-            element={<ComingSoon title="Grammar Simplification" />}
+            element={<GrammarSimplification />}
           />
-
           <Route
             path="/chomsky-normal-form"
-            element={<ComingSoon title="Chomsky Normal Form" />}
+            element={<ChomskyNormalForm />}
           />
-
           <Route
             path="/greibach-normal-form"
-            element={<ComingSoon title="Greibach Normal Form" />}
+            element={<GreibachNormalForm />}
           />
 
-          <Route
-            path="/pushdown-automata"
-            element={<ComingSoon title="Pushdown Automata" />}
-          />
+          {/* PDA & Turing Machines Section */}
+          <Route path="/pda-and-turing" element={<PDATuring />} />
+          <Route path="/pushdown-automata" element={<PushdownAutomata />} />
+          <Route path="/pda-to-cfg" element={<PDAToCFG />} />
+          <Route path="/turing-machines" element={<TuringMachines />} />
 
-          <Route
-            path="/pda-to-cfg"
-            element={<ComingSoon title="PDA to CFG" />}
-          />
-
-          <Route
-            path="/turing-machines"
-            element={<ComingSoon title="Turing Machines" />}
-          />
-
-          <Route
-            path="*"
-            element={<Navigate to="/" replace />}
-          />
+          {/* Unknown Routes */}
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </div>
     </BrowserRouter>

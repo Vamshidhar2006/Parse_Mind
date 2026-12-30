@@ -7,6 +7,7 @@ function Navbar() {
   const sections = [
     {
       name: "Finite Automata",
+      path: "/finite-automata",
       topics: [
         { name: "NFA to DFA", path: "/nfa-to-dfa" },
         { name: "Epsilon-NFA", path: "/epsilon-nfa" },
@@ -18,7 +19,9 @@ function Navbar() {
     },
     {
       name: "Grammars",
+      path: "/grammar",
       topics: [
+        { name: "Grammar Overview", path: "/grammar" },
         { name: "Context-Free Grammar", path: "/context-free-grammar" },
         { name: "Grammar Simplification", path: "/grammar-simplification" },
         { name: "Chomsky Normal Form", path: "/chomsky-normal-form" },
@@ -27,6 +30,7 @@ function Navbar() {
     },
     {
       name: "PDA & Turing Machines",
+      path: "/pda-and-turing",
       topics: [
         { name: "Pushdown Automata", path: "/pushdown-automata" },
         { name: "PDA to CFG", path: "/pda-to-cfg" },
@@ -37,7 +41,11 @@ function Navbar() {
 
   return (
     <nav className="navbar">
-      <Link to="/" className="navbar-brand">
+      <Link
+        to="/"
+        className="navbar-brand"
+        onClick={() => setActiveDropdown(null)}
+      >
         ParseMind
       </Link>
 
@@ -46,6 +54,7 @@ function Navbar() {
           to="/"
           end
           className="navbar-link"
+          onClick={() => setActiveDropdown(null)}
         >
           Home
         </NavLink>
@@ -57,9 +66,13 @@ function Navbar() {
             onMouseEnter={() => setActiveDropdown(section.name)}
             onMouseLeave={() => setActiveDropdown(null)}
           >
-            <button
-              type="button"
-              className="navbar-link dropdown-trigger"
+            <NavLink
+              to={section.path}
+              className={({ isActive }) =>
+                `navbar-link dropdown-trigger ${
+                  isActive ? "active" : ""
+                }`
+              }
               onClick={() =>
                 setActiveDropdown(
                   activeDropdown === section.name
@@ -70,7 +83,7 @@ function Navbar() {
               aria-expanded={activeDropdown === section.name}
             >
               {section.name}
-            </button>
+            </NavLink>
 
             {activeDropdown === section.name && (
               <div className="dropdown-menu">
