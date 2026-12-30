@@ -99,7 +99,7 @@ function DFAMinimization() {
     setLoading(true);
 
     try {
-      const response = await fetch("http://127.0.0.1:5000/api/dfa/minimize", {
+      const response = await fetch("https://parse-mind.onrender.com/api/dfa/minimize", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(dfaInput),

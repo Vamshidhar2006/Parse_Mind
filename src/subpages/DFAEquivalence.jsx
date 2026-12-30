@@ -135,7 +135,7 @@ function DFAEquivalence() {
       const second = prepareDFA(dfa2, "DFA 2");
 
       const response = await fetch(
-        "http://127.0.0.1:5000/api/dfa/equivalence",
+        "https://parse-mind.onrender.com/api/dfa/equivalence",
         {
           method: "POST",
           headers: {

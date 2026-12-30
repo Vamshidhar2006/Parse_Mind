@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 
-const API_URL = "http://127.0.0.1:5000/api/grammar/gnf";
+const API_URL = "https://parse-mind.onrender.com/api/grammar/gnf";
 
 function GreibachNormalForm() {
   const [productions, setProductions] = useState(

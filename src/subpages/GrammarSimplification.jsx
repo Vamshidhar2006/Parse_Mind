@@ -1,7 +1,7 @@
 
 import { useState } from "react";
 
-const API_URL = "http://127.0.0.1:5000/api/grammar/simplify";
+const API_URL = "https://parse-mind.onrender.com/api/grammar/simplify";
 
 function GrammarSimplification() {
   const [productions, setProductions] = useState(

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 
-const API_URL = "http://127.0.0.1:5000/api/pda/to-cfg";
+const API_URL = "https://parse-mind.onrender.com/api/pda/to-cfg";
 
 function PDAToCFG() {
   const [states, setStates] = useState("q0, q1");

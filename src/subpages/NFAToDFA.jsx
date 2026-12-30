@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 
-const API_URL = "http://127.0.0.1:5000/api/nfa/convert";
+const API_URL = "https://parse-mind.onrender.com/api/nfa/convert";
 
 function NFAToDFA() {
   const [states, setStates] = useState("A,B,C");

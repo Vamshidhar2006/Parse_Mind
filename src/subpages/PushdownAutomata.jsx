@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 
-const API_URL = "http://127.0.0.1:5000/api/pda/simulate";
+const API_URL = "https://parse-mind.onrender.com/api/pda/simulate";
 
 function PushdownAutomata() {
   const [states, setStates] = useState("q0, q1, q2");

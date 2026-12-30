@@ -1,7 +1,7 @@
 
 import React, { useState } from "react";
 
-const API_URL = "http://127.0.0.1:5000/api/grammar/cnf";
+const API_URL = "https://parse-mind.onrender.com/api/grammar/cnf";
 
 function ChomskyNormalForm() {
   const [productions, setProductions] = useState(

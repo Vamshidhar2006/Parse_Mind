@@ -1,9 +1,9 @@
 import React, { useState } from "react";
 
-const API_URL = "http://127.0.0.1:5000/api/grammar/cfg";
+const API_URL = "https://parse-mind.onrender.com/api/grammar/cfg";
 
 const CHECK_API_URL =
-  "http://127.0.0.1:5000/api/grammar/cfg/check-string";
+  "https://parse-mind.onrender.com/api/grammar/cfg/check-string";
 
 export default function CFG() {
   const [productions, setProductions] = useState(

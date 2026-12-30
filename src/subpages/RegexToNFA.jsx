@@ -18,7 +18,7 @@ function RegexToNFA() {
 
     try {
       const response = await fetch(
-        "http://127.0.0.1:5000/api/regex/to-nfa",
+        "https://parse-mind.onrender.com/api/regex/to-nfa",
         {
           method: "POST",
           headers: {
